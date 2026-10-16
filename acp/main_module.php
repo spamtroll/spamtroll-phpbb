@@ -15,7 +15,6 @@ namespace spamtroll\phpbb\acp;
 
 use spamtroll\phpbb\service\client_factory;
 use spamtroll\phpbb\service\scanner;
-use Spamtroll\Sdk\Exception\SpamtrollException;
 
 /**
  * ACP "Settings" form for the Spamtroll extension.
@@ -113,29 +112,162 @@ class main_module
         }
 
         if ($action === 'test') {
-            $this->handle_test_connection();
+            // The test action performs a live outbound request, so it
+            // requires the same form key as a settings save — a plain GET
+            // link without a valid token must not be able to trigger it
+            // (CSRF).
+            if (function_exists('check_form_key') && !check_form_key($form_key)) {
+                $this->template->assign_var('S_ERROR', $this->translate('FORM_INVALID'));
+            } else {
+                $this->handle_test_connection();
+            }
         } elseif ($this->request->is_set_post('submit')) {
             if (function_exists('check_form_key') && !check_form_key($form_key)) {
                 $this->template->assign_var('S_ERROR', $this->translate('FORM_INVALID'));
             } else {
-                $this->save_form();
-                $this->template->assign_var('S_SUCCESS', $this->translate('CONFIG_UPDATED'));
+                $invalid = $this->save_form();
+                if ($invalid === []) {
+                    $this->template->assign_var('S_SUCCESS', $this->translate('CONFIG_UPDATED'));
+                } else {
+                    $this->template->assign_var('S_ERROR', $this->invalid_message($invalid));
+                }
             }
         }
 
         $this->render_form();
     }
 
-    private function save_form(): void
+    /**
+     * Validate the submitted settings and persist the valid ones.
+     *
+     * Every numeric field is read as a raw string first and only stored
+     * when it parses and sits inside its sane range. The previous code
+     * cast blindly — a non-numeric spam threshold became (float) 0.0,
+     * which blocks every submission — so invalid input now keeps the
+     * stored value instead of silently storing a dangerous one.
+     *
+     * @return array<int, string> Names of the rejected fields.
+     */
+    private function save_form(): array
     {
-        foreach (self::FIELDS as $key => $default) {
-            if (is_int($default)) {
-                $value = (int) $this->request->variable($key, (int) $default);
-            } else {
-                $value = $this->request->variable($key, (string) $default, true);
-            }
-            $this->config->set($key, (string) $value);
+        $invalid = [];
+
+        $api_key = trim((string) $this->request->variable('spamtroll_api_key', '', true));
+        $this->config->set('spamtroll_api_key', $api_key);
+
+        $api_url = trim((string) $this->request->variable('spamtroll_api_url', (string) self::FIELDS['spamtroll_api_url'], true));
+        if ($api_url === '' || self::is_valid_api_url($api_url)) {
+            $this->config->set('spamtroll_api_url', $api_url);
+        } else {
+            $invalid[] = 'spamtroll_api_url';
         }
+
+        $timeout = self::validate_int_in_range(
+            (string) $this->request->variable('spamtroll_timeout', (string) self::FIELDS['spamtroll_timeout'], true),
+            1,
+            60
+        );
+        if ($timeout === null) {
+            $invalid[] = 'spamtroll_timeout';
+        } else {
+            $this->config->set('spamtroll_timeout', (string) $timeout);
+        }
+
+        $spam = self::validate_threshold(
+            (string) $this->request->variable('spamtroll_spam_threshold', (string) self::FIELDS['spamtroll_spam_threshold'], true)
+        );
+        $suspicious = self::validate_threshold(
+            (string) $this->request->variable('spamtroll_suspicious_threshold', (string) self::FIELDS['spamtroll_suspicious_threshold'], true)
+        );
+        if ($spam === null) {
+            $invalid[] = 'spamtroll_spam_threshold';
+        }
+        if ($suspicious === null) {
+            $invalid[] = 'spamtroll_suspicious_threshold';
+        }
+        if ($spam !== null && $suspicious !== null && $suspicious >= $spam) {
+            $invalid[] = 'spamtroll_suspicious_threshold';
+        } else {
+            if ($spam !== null) {
+                $this->config->set('spamtroll_spam_threshold', (string) $spam);
+            }
+            if ($suspicious !== null) {
+                $this->config->set('spamtroll_suspicious_threshold', (string) $suspicious);
+            }
+        }
+
+        foreach (['spamtroll_check_post', 'spamtroll_check_pm', 'spamtroll_check_registration'] as $key) {
+            $raw = $this->request->variable($key, 1);
+            $this->config->set($key, in_array($raw, [1, '1', true], true) ? '1' : '0');
+        }
+
+        $retention = self::validate_int_in_range(
+            (string) $this->request->variable('spamtroll_log_retention_days', (string) self::FIELDS['spamtroll_log_retention_days'], true),
+            1,
+            365
+        );
+        if ($retention === null) {
+            $invalid[] = 'spamtroll_log_retention_days';
+        } else {
+            $this->config->set('spamtroll_log_retention_days', (string) $retention);
+        }
+
+        return $invalid;
+    }
+
+    /**
+     * Whole-number input within [$min, $max]. Anything else — text,
+     * decimals, out-of-range values — is rejected as null so the caller
+     * keeps the stored value.
+     */
+    private static function validate_int_in_range(string $raw, int $min, int $max): ?int
+    {
+        $raw = trim($raw);
+        if (!preg_match('/^\d+$/', $raw)) {
+            return null;
+        }
+        $value = (int) $raw;
+        if ($value < $min || $value > $max) {
+            return null;
+        }
+        return $value;
+    }
+
+    /**
+     * Normalised score threshold in [0.0, 1.0], or null when the input is
+     * not a number in that band.
+     */
+    private static function validate_threshold(string $raw): ?float
+    {
+        $raw = trim($raw);
+        if (!is_numeric($raw)) {
+            return null;
+        }
+        $value = (float) $raw;
+        if ($value < 0.0 || $value > 1.0) {
+            return null;
+        }
+        return $value;
+    }
+
+    private static function is_valid_api_url(string $url): bool
+    {
+        if (strlen($url) > 255) {
+            return false;
+        }
+        if (filter_var($url, FILTER_VALIDATE_URL) === false) {
+            return false;
+        }
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        return $scheme === 'http' || $scheme === 'https';
+    }
+
+    /**
+     * @param array<int, string> $invalid
+     */
+    private function invalid_message(array $invalid): string
+    {
+        return 'Invalid value for ' . implode(', ', $invalid) . '. The previous value was kept.';
     }
 
     private function render_form(): void
@@ -200,7 +332,10 @@ class main_module
                 $msg = $response->error ?? ('HTTP ' . $response->httpCode);
                 $this->template->assign_var('S_TEST_ERROR', $this->translate('TEST_FAIL') . ': ' . $msg);
             }
-        } catch (SpamtrollException $e) {
+        } catch (\Throwable $e) {
+            // Transport failures are plain \RuntimeExceptions, not
+            // SpamtrollExceptions — catching only the SDK type let a DNS
+            // or TLS error bubble up and white-screen the ACP page.
             $this->template->assign_var('S_TEST_ERROR', $this->translate('TEST_FAIL') . ': ' . $e->getMessage());
         }
     }

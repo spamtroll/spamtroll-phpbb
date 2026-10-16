@@ -38,10 +38,11 @@ class cleanup_logs extends \phpbb\cron\task\base
 
     public function run()
     {
-        $retention = (int) ($this->config['spamtroll_log_retention_days'] ?? 30);
-        if ($retention < 1) {
-            $retention = 30;
-        }
+        // What "retention < 1" means is decided in exactly one place —
+        // logger::normalize_retention_days() — so the cron task and every
+        // direct cleanup() caller agree. A missing or garbled config value
+        // casts to 0 and is normalised to the default window there.
+        $retention = (int) ($this->config['spamtroll_log_retention_days'] ?? logger::DEFAULT_RETENTION_DAYS);
         $this->logger->cleanup($retention);
 
         $this->config->set('spamtroll_last_log_cleanup', (string) time());

@@ -16,11 +16,23 @@ namespace spamtroll\phpbb;
 /**
  * Extension lifecycle hook.
  *
- * Default implementation in \phpbb\extension\base is sufficient: phpBB will
- * auto-discover services.yml, run migrations and register language files.
- * The class only exists so phpBB recognises this directory as an
- * extension and so we can plug in custom enable/disable steps later.
+ * phpBB auto-discovers services.yml, runs migrations and registers
+ * language files; this class additionally refuses to enable on boards
+ * that cannot run the extension, so enabling degrades to a clean
+ * "not enableable" notice instead of a fatal on the first API call.
  */
 class ext extends \phpbb\extension\base
 {
+    /**
+     * The SDK ships a cURL transport (used directly since the adapter
+     * consolidation) and the extension targets PHP 8.2+ syntax, so both
+     * are hard requirements for enabling.
+     */
+    public function is_enableable()
+    {
+        return parent::is_enableable()
+            && version_compare(PHP_VERSION, '8.2.0', '>=')
+            && extension_loaded('curl')
+            && function_exists('curl_init');
+    }
 }

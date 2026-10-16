@@ -159,6 +159,27 @@ class logger
     public const CLEANUP_BATCH = 500;
 
     /**
+     * Fallback retention window (days) used whenever the configured value
+     * is missing or nonsensical.
+     *
+     * This is the single home of the "retention < 1" semantics: both the
+     * daily cron task and direct callers funnel through
+     * {@see self::normalize_retention_days()}, so a zero/negative/garbled
+     * config value prunes with the default instead of silently keeping
+     * everything (logger) or silently substituting its own copy of the
+     * default (cron).
+     */
+    public const DEFAULT_RETENTION_DAYS = 30;
+
+    /**
+     * Map any retention value below one day to the default window.
+     */
+    public static function normalize_retention_days(int $retention_days): int
+    {
+        return $retention_days < 1 ? self::DEFAULT_RETENTION_DAYS : $retention_days;
+    }
+
+    /**
      * Drop entries older than the given number of days.
      *
      * Deletes in batches: the first run of the cron task on a board that
@@ -166,40 +187,63 @@ class logger
      * The ID round trip keeps this portable — MySQL supports
      * `DELETE ... LIMIT`, PostgreSQL does not.
      *
+     * Runs with phpBB's fatal SQL error handler disabled (see
+     * {@see self::write()}): on a board whose log table is missing — a
+     * half-applied migration, a restore that skipped extension tables —
+     * the SELECT/DELETE would otherwise end in trigger_error(E_USER_ERROR)
+     * and take the cron run down with it. A missing table now reads as
+     * "nothing pruned".
+     *
      * @param int $max_batches Safety valve so one cron run cannot spin for
      *                         ever on a huge backlog; the next run resumes.
      * @return int Number of rows removed.
      */
     public function cleanup(int $retention_days, int $max_batches = 20): int
     {
-        if ($retention_days < 1) {
-            return 0;
-        }
+        $retention_days = self::normalize_retention_days($retention_days);
 
         $cutoff = time() - ($retention_days * 86400);
         $removed = 0;
 
-        for ($batch = 0; $batch < $max_batches; $batch++) {
-            $sql = 'SELECT log_id FROM ' . $this->table . ' WHERE log_time < ' . (int) $cutoff;
-            $result = $this->db->sql_query_limit($sql, self::CLEANUP_BATCH);
+        $can_suppress = is_object($this->db) && method_exists($this->db, 'sql_return_on_error');
+        if ($can_suppress) {
+            $this->db->sql_return_on_error(true);
+        }
 
-            $ids = [];
-            while ($row = $this->db->sql_fetchrow($result)) {
-                $ids[] = (int) $row['log_id'];
+        try {
+            for ($batch = 0; $batch < $max_batches; $batch++) {
+                $sql = 'SELECT log_id FROM ' . $this->table . ' WHERE log_time < ' . (int) $cutoff;
+                $result = $this->db->sql_query_limit($sql, self::CLEANUP_BATCH);
+
+                if ($result === false) {
+                    break;
+                }
+
+                $ids = [];
+                while ($row = $this->db->sql_fetchrow($result)) {
+                    $ids[] = (int) $row['log_id'];
+                }
+                $this->db->sql_freeresult($result);
+
+                if ($ids === []) {
+                    break;
+                }
+
+                $delete = $this->db->sql_query(
+                    'DELETE FROM ' . $this->table . ' WHERE ' . $this->db->sql_in_set('log_id', $ids)
+                );
+                if ($delete === false) {
+                    break;
+                }
+                $removed += (int) $this->db->sql_affectedrows();
+
+                if (count($ids) < self::CLEANUP_BATCH) {
+                    break;
+                }
             }
-            $this->db->sql_freeresult($result);
-
-            if ($ids === []) {
-                break;
-            }
-
-            $this->db->sql_query(
-                'DELETE FROM ' . $this->table . ' WHERE ' . $this->db->sql_in_set('log_id', $ids)
-            );
-            $removed += (int) $this->db->sql_affectedrows();
-
-            if (count($ids) < self::CLEANUP_BATCH) {
-                break;
+        } finally {
+            if ($can_suppress) {
+                $this->db->sql_return_on_error(false);
             }
         }
 

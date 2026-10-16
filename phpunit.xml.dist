@@ -14,6 +14,8 @@
             <directory suffix="_test.php">tests/scanner</directory>
             <directory suffix="_test.php">tests/listener</directory>
             <directory suffix="_test.php">tests/logger</directory>
+            <directory suffix="_test.php">tests/migrations</directory>
+            <directory suffix="_test.php">tests/ext</directory>
         </testsuite>
     </testsuites>
     <source>

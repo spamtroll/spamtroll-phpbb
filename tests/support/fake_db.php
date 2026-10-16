@@ -80,6 +80,18 @@ final class fake_db
     {
         $this->queries[] = $sql;
 
+        if ($this->fail_next_query) {
+            $this->fail_next_query = false;
+
+            if (!$this->return_on_error) {
+                // Same fatal phpBB raises for a missing table when the
+                // caller did not disable the SQL error handler.
+                throw new \Error('fatal SQL error escaped to the request');
+            }
+
+            return false;
+        }
+
         return array_splice($this->select_ids, 0, $total);
     }
 

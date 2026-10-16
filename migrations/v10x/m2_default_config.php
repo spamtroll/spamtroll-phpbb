@@ -40,6 +40,15 @@ class m2_default_config extends \phpbb\db\migration\migration
             ['config.add', ['spamtroll_check_pm', 1]],
             ['config.add', ['spamtroll_check_registration', 1]],
             ['config.add', ['spamtroll_log_retention_days', 30]],
+            // Keys otherwise written on the fly outside any migration:
+            // the cron task stamps spamtroll_last_log_cleanup on every
+            // run, and older releases kept quota skips in
+            // spamtroll_quota_skipped_log (still read as frozen history).
+            // config.add only fills in missing keys, so pre-existing
+            // values are left untouched; managing them here means a purge
+            // removes them instead of orphaning config rows.
+            ['config.add', ['spamtroll_last_log_cleanup', 0]],
+            ['config.add', ['spamtroll_quota_skipped_log', '']],
         ];
     }
 
@@ -58,6 +67,8 @@ class m2_default_config extends \phpbb\db\migration\migration
             ['config.remove', ['spamtroll_check_pm']],
             ['config.remove', ['spamtroll_check_registration']],
             ['config.remove', ['spamtroll_log_retention_days']],
+            ['config.remove', ['spamtroll_last_log_cleanup']],
+            ['config.remove', ['spamtroll_quota_skipped_log']],
         ];
     }
 }

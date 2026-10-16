@@ -124,13 +124,41 @@ final class logger_test extends TestCase
         self::assertStringContainsString('log_id IN (', $deletes[0]);
     }
 
-    public function test_cleanup_is_a_no_op_for_a_zero_retention_window(): void
+    public function test_retention_below_one_day_falls_back_to_the_default_window(): void
     {
+        self::assertSame(logger::DEFAULT_RETENTION_DAYS, logger::normalize_retention_days(0));
+        self::assertSame(logger::DEFAULT_RETENTION_DAYS, logger::normalize_retention_days(-5));
+        self::assertSame(7, logger::normalize_retention_days(7));
+    }
+
+    public function test_cleanup_agrees_with_the_cron_task_on_sub_one_day_retention(): void
+    {
+        // The cron task used to substitute its own copy of the default
+        // while the logger treated the same value as "keep everything".
+        // Both now funnel through normalize_retention_days(), so a zero
+        // window prunes with the default instead of silently keeping all
+        // rows: a SELECT must be issued.
         $db = new fake_db();
         $log = new logger($db, 'phpbb_');
 
         self::assertSame(0, $log->cleanup(0));
-        self::assertSame([], $db->queries);
+        self::assertNotSame([], $db->queries);
+        self::assertStringStartsWith('SELECT', $db->queries[0]);
+    }
+
+    public function test_cleanup_survives_a_missing_table(): void
+    {
+        $db = new fake_db();
+        $db->fail_next_query = true;
+        $log = new logger($db, 'phpbb_');
+
+        // Before the hardening this SELECT reached trigger_error() and
+        // killed the cron run; now the fatal SQL handler is disabled
+        // around the whole prune and a missing table reads as
+        // "nothing pruned".
+        self::assertSame(0, $log->cleanup(30));
+        self::assertSame([true, false], $db->return_on_error_calls);
+        self::assertFalse($db->return_on_error, 'the flag must be restored');
     }
 
     /**

@@ -89,4 +89,30 @@ class m1_initial_schema extends \phpbb\db\migration\migration
             ]],
         ];
     }
+
+    /**
+     * Remove the ACP modules again so purging the extension leaves no
+     * orphaned module rows behind. Children come out before parents —
+     * the exact reverse of {@see self::update_data()}.
+     *
+     * @return array<int, array<int, mixed>>
+     */
+    public function revert_data()
+    {
+        return [
+            ['module.remove', [
+                'acp',
+                'ACP_SPAMTROLL_TITLE',
+                [
+                    'module_basename' => '\\spamtroll\\phpbb\\acp\\main_module',
+                    'modes' => ['settings'],
+                ],
+            ]],
+            ['module.remove', [
+                'acp',
+                'ACP_CAT_DOT_MODS',
+                'ACP_SPAMTROLL_TITLE',
+            ]],
+        ];
+    }
 }
