@@ -25,7 +25,7 @@ request limits.
 - phpBB 3.3.x; phpBB 4 compatibility has not been verified
 - PHP 8.2+
 - The `curl` and `json` PHP extensions
-- A Spamtroll account and platform API key (sign up at https://spamtroll.io and create a platform); service plan limits apply.
+- A phpBB platform API key from the [Spamtroll setup wizard](https://spamtroll.io/dashboard/setup)
 
 ## Installation
 
@@ -33,9 +33,15 @@ request limits.
 
 Download `spamtroll_phpbb_<version>.zip` from the
 [releases page](https://github.com/spamtroll/spamtroll-phpbb/releases) and
-unpack it into the root of your phpBB install. The archive already contains
-`ext/spamtroll/phpbb/` **including its `vendor/` directory**, so no Composer
-run is needed on the board.
+extract it into your board’s `ext/` directory.
+
+```sh
+unzip spamtroll_phpbb_0.1.3.zip -d /path/to/phpbb/ext/
+```
+
+Check for `ext/spamtroll/phpbb/ext.php` and
+`ext/spamtroll/phpbb/vendor/autoload.php`. The archive contains its production
+dependencies.
 
 Then enable the extension in the ACP under
 **Customise → Manage extensions → Spamtroll Anti-Spam → Enable**.
@@ -55,7 +61,8 @@ them itself.
 
 ## Configuration
 
-The settings live under **ACP → General → Spamtroll Settings**:
+Open **ACP → Extensions → Spamtroll Settings**, paste the platform key and
+click **Submit**. Use **Test connection** with the saved settings.
 
 | Setting | Default | Description |
 |---|---|---|
@@ -69,8 +76,15 @@ The settings live under **ACP → General → Spamtroll Settings**:
 | Check registrations | on | Scan new user registrations. |
 | Log retention (days) | `30` | How long to keep entries in `phpbb_spamtroll_log`. |
 
-A **Test connection** button verifies the configured API key and URL by
-calling `GET /scan/status` through the SDK. This checks connectivity/authentication;\na `POST /scan/check` smoke check with a configured platform is still needed to\nverify scanning permissions and available quota.
+## Verify the first scan
+
+After **Test connection** passes, post a benign topic with a regular forum
+account and check for the first scan in the Spamtroll dashboard. Use distinct
+test content when exercising private messages or registrations.
+
+Use the dashboard to inspect individual scans. The ACP settings panel reports
+connection tests and recent quota skips. phpBB’s native **Spam** reports and
+moderator actions are recorded by the forum.
 
 ## Fail-open
 
