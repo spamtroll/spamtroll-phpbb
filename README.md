@@ -15,6 +15,11 @@ a localised error message. When it falls in the **suspicious** zone, the same
 mechanism is used — the rest is left to the board moderators via the regular
 phpBB tooling.
 
+## Scan limits
+
+See [Limits and quotas](https://spamtroll.io/faq#limits) for current scan allowances, reset times and
+request limits.
+
 ## Requirements
 
 - phpBB 3.3.x; phpBB 4 compatibility has not been verified

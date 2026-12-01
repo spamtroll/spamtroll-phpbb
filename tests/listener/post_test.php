@@ -129,7 +129,7 @@ final class post_test extends TestCase
     {
         // posting.php:937 runs the whole block — including the event at
         // :1428 — for submit, preview and refresh alike. Scanning a
-        // preview would burn a scan from the daily quota and, worse, hand
+        // preview would burn a scan from the scan quota and, worse, hand
         // the user a blocking error on a button that does not post.
         $http = listener_builder::verdict_http(0.95, 'blocked');
         $listener = listener_builder::build($http, new fake_request([

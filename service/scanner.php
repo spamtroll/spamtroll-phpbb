@@ -210,7 +210,7 @@ class scanner
 
     /**
      * Public accessor for the ACP module that surfaces "X messages
-     * were not scanned because daily quota was exhausted, upgrade
+     * were not scanned because scan quota was exhausted, upgrade
      * your plan". Always returns the canonical shape so the template
      * can render without null-checks.
      *

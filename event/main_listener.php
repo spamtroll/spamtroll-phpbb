@@ -24,7 +24,7 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  * The handlers all follow the same pattern:
  *  1. Bail out cheaply if the relevant per-source toggle is off, or if the
  *     form was not actually submitted (preview / refresh must not burn a
- *     scan from the daily quota, and must not raise a blocking error).
+ *     scan from the scan quota, and must not raise a blocking error).
  *  2. Pull the user-supplied content + identity from the event payload.
  *  3. Ask the scanner for a verdict (which is fail-open by construction).
  *  4. On a "block" verdict, append a localised string to the event's
