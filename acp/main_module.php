@@ -180,7 +180,7 @@ class main_module
                 'S_QUOTA_SKIPPED' => true,
                 'L_SPAMTROLL_QUOTA_SKIPPED_HEADING' => $heading,
                 'S_QUOTA_SKIPPED_MESSAGE' => $body,
-                'U_QUOTA_SKIPPED_UPGRADE' => 'https://spamtroll.io/dashboard/billing',
+                'U_QUOTA_SKIPPED_UPGRADE' => 'https://spamtroll.io/faq#limits',
             ]);
         }
     }
