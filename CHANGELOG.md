@@ -5,6 +5,10 @@ All notable changes to the Spamtroll phpBB extension will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-01
+
+- Synchronize the Composer lock with the release version.
+
 ## [0.1.2] - 2026-12-01
 
 - Refer to the [Spamtroll limits and quotas FAQ](https://spamtroll.io/faq#limits) for current scan allowances and reset times.
