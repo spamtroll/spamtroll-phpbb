@@ -21,12 +21,11 @@ if (empty($lang) || !is_array($lang)) {
 
 $lang = array_merge($lang, [
     'ACP_SPAMTROLL_SETTINGS' => 'Spamtroll Settings',
-    'ACP_SPAMTROLL_SETTINGS_EXPLAIN' => 'Configure how the Spamtroll API is used to scan posts, private messages and registrations on this board. All checks fail open: if the API is unreachable, content is allowed through and a warning is written to the PHP error log.',
+    'ACP_SPAMTROLL_SETTINGS_EXPLAIN' => 'Configure how the Spamtroll API is used to scan posts and registrations on this board. All checks fail open: if the API is unreachable, content is allowed through and a warning is written to the PHP error log.',
 
     'SPAMTROLL_API_SETTINGS' => 'API connection',
     'SPAMTROLL_API_KEY' => 'API key',
     'SPAMTROLL_API_KEY_EXPLAIN' => 'Your Spamtroll platform API key. Sign up at https://spamtroll.io and create a platform to get one.',
-    'SPAMTROLL_API_URL' => 'API base URL',
     'SPAMTROLL_TIMEOUT' => 'HTTP timeout (seconds)',
 
     'SPAMTROLL_THRESHOLDS' => 'Score thresholds',
@@ -37,7 +36,6 @@ $lang = array_merge($lang, [
 
     'SPAMTROLL_SOURCES' => 'What to scan',
     'SPAMTROLL_CHECK_POST' => 'Scan new forum posts',
-    'SPAMTROLL_CHECK_PM' => 'Scan private messages',
     'SPAMTROLL_CHECK_REGISTRATION' => 'Scan new user registrations',
 
     'SPAMTROLL_LOGGING' => 'Logging',

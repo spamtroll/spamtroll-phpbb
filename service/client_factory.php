@@ -50,22 +50,16 @@ class client_factory
 
     public function build(): Client
     {
-        $base_url = (string) $this->config['spamtroll_api_url'];
-        if ($base_url === '') {
-            $base_url = ClientConfig::DEFAULT_BASE_URL;
-        }
-
         $timeout = (int) $this->config['spamtroll_timeout'];
         if ($timeout < 1) {
             $timeout = ClientConfig::DEFAULT_TIMEOUT;
         }
 
         $sdk_config = new ClientConfig(
-            $base_url,
-            $timeout,
-            ClientConfig::DEFAULT_MAX_RETRIES,
-            ClientConfig::DEFAULT_RETRY_BASE_DELAY_MS,
-            self::user_agent()
+            timeout: $timeout,
+            // Do not retry a scan while phpBB is waiting to publish a post.
+            maxRetries: 1,
+            userAgent: self::user_agent()
         );
 
         return new Client((string) $this->config['spamtroll_api_key'], $sdk_config, $this->http);

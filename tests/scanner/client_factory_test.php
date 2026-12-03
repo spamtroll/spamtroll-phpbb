@@ -38,6 +38,15 @@ final class client_factory_test extends TestCase
         self::assertSame('spamtroll-phpbb/' . $this->composer_version(), $client->getConfig()->userAgent);
     }
 
+    public function test_build_ignores_a_stored_api_url_and_only_attempts_once(): void
+    {
+        $factory = new client_factory($this->config(), $this->stub_http());
+        $config = $factory->build()->getConfig();
+
+        self::assertSame('https://api.spamtroll.io/api/v1', $config->baseUrl);
+        self::assertSame(1, $config->maxRetries);
+    }
+
     public function test_user_agent_helper_tracks_composer_json(): void
     {
         self::assertSame('spamtroll-phpbb/' . $this->composer_version(), client_factory::user_agent());
@@ -58,7 +67,7 @@ final class client_factory_test extends TestCase
     {
         return new \phpbb\config\config([
             'spamtroll_api_key' => 'test-key',
-            'spamtroll_api_url' => 'https://api.spamtroll.io/api/v1',
+            'spamtroll_api_url' => 'https://legacy.invalid/api/v1',
             'spamtroll_timeout' => 5,
         ]);
     }

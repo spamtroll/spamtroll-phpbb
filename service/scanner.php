@@ -60,11 +60,6 @@ class scanner
         return $this->scan($content, CheckSpamRequest::SOURCE_FORUM, $ip, $username, null, 'post');
     }
 
-    public function check_pm(string $content, ?string $username, ?string $ip): scan_result
-    {
-        return $this->scan($content, CheckSpamRequest::SOURCE_MESSAGE, $ip, $username, null, 'pm');
-    }
-
     public function check_registration(
         string $username,
         string $email,

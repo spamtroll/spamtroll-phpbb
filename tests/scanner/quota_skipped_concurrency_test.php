@@ -151,7 +151,6 @@ final class quota_skipped_concurrency_test extends TestCase
     {
         return new \phpbb\config\config(array_merge([
             'spamtroll_api_key' => 'test-key',
-            'spamtroll_api_url' => 'https://api.spamtroll.io/api/v1',
             'spamtroll_timeout' => 5,
             'spamtroll_spam_threshold' => '0.7',
             'spamtroll_suspicious_threshold' => '0.4',

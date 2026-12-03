@@ -69,12 +69,10 @@ class main_module
      */
     private const FIELDS = [
         'spamtroll_api_key' => '',
-        'spamtroll_api_url' => 'https://api.spamtroll.io/api/v1',
         'spamtroll_timeout' => 5,
         'spamtroll_spam_threshold' => '0.7',
         'spamtroll_suspicious_threshold' => '0.4',
         'spamtroll_check_post' => 1,
-        'spamtroll_check_pm' => 1,
         'spamtroll_check_registration' => 1,
         'spamtroll_log_retention_days' => 30,
     ];
@@ -155,13 +153,6 @@ class main_module
         $api_key = trim((string) $this->request->variable('spamtroll_api_key', '', true));
         $this->config->set('spamtroll_api_key', $api_key);
 
-        $api_url = trim((string) $this->request->variable('spamtroll_api_url', (string) self::FIELDS['spamtroll_api_url'], true));
-        if ($api_url === '' || self::is_valid_api_url($api_url)) {
-            $this->config->set('spamtroll_api_url', $api_url);
-        } else {
-            $invalid[] = 'spamtroll_api_url';
-        }
-
         $timeout = self::validate_int_in_range(
             (string) $this->request->variable('spamtroll_timeout', (string) self::FIELDS['spamtroll_timeout'], true),
             1,
@@ -196,7 +187,7 @@ class main_module
             }
         }
 
-        foreach (['spamtroll_check_post', 'spamtroll_check_pm', 'spamtroll_check_registration'] as $key) {
+        foreach (['spamtroll_check_post', 'spamtroll_check_registration'] as $key) {
             $raw = $this->request->variable($key, 1);
             $this->config->set($key, in_array($raw, [1, '1', true], true) ? '1' : '0');
         }
@@ -248,18 +239,6 @@ class main_module
             return null;
         }
         return $value;
-    }
-
-    private static function is_valid_api_url(string $url): bool
-    {
-        if (strlen($url) > 255) {
-            return false;
-        }
-        if (filter_var($url, FILTER_VALIDATE_URL) === false) {
-            return false;
-        }
-        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-        return $scheme === 'http' || $scheme === 'https';
     }
 
     /**

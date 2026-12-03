@@ -16,6 +16,7 @@ parameters:
         - cron/task/cleanup_logs.php
         - migrations/v10x/m1_initial_schema.php
         - migrations/v10x/m2_default_config.php
+        - migrations/v10x/m3_remove_unused_settings.php
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: false
     universalObjectCratesClasses:

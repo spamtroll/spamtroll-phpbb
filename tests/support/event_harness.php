@@ -104,26 +104,4 @@ final class event_harness
             'error' => [],
         ], $overrides);
     }
-
-    /**
-     * The variable list of core.ucp_pm_compose_modify_parse_before.
-     * includes/ucp/ucp_pm_compose.php:845-868.
-     *
-     * @param array<string, mixed> $overrides
-     * @return array<string, mixed>
-     */
-    public static function ucp_pm_compose_modify_parse_before(array $overrides = []): array
-    {
-        return array_merge([
-            'enable_bbcode' => true,
-            'enable_smilies' => true,
-            'enable_urls' => 1,
-            'enable_sig' => false,
-            'subject' => 'Hi',
-            'message_parser' => new fake_message_parser('Buy cheap pills now!'),
-            'submit' => true,
-            'preview' => false,
-            'error' => [],
-        ], $overrides);
-    }
 }

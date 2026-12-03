@@ -78,7 +78,6 @@ final class scanner_test extends TestCase
     {
         $config = new \phpbb\config\config([
             'spamtroll_api_key' => '',
-            'spamtroll_api_url' => 'https://api.spamtroll.io/api/v1',
             'spamtroll_timeout' => 5,
             'spamtroll_spam_threshold' => '0.7',
             'spamtroll_suspicious_threshold' => '0.4',
@@ -106,19 +105,10 @@ final class scanner_test extends TestCase
         self::assertTrue($result->should_block());
     }
 
-    public function test_pm_path_is_wired(): void
-    {
-        $scanner = $this->build_scanner($this->fake_http(0.0, 'safe'));
-        $result = $scanner->check_pm('hello there', 'user', '1.2.3.4');
-
-        self::assertSame(scan_result::ACTION_ALLOW, $result->action);
-    }
-
     private function build_scanner(HttpClientInterface $http): scanner
     {
         $config = new \phpbb\config\config([
             'spamtroll_api_key' => 'test-key',
-            'spamtroll_api_url' => 'https://api.spamtroll.io/api/v1',
             'spamtroll_timeout' => 5,
             'spamtroll_spam_threshold' => '0.7',
             'spamtroll_suspicious_threshold' => '0.4',

@@ -1,7 +1,7 @@
 {
     "name": "spamtroll/phpbb",
     "type": "phpbb-extension",
-    "description": "Spamtroll anti-spam extension for phpBB 3.3+: real-time spam detection for posts, private messages, and registrations.",
+    "description": "Spamtroll anti-spam extension for phpBB 3.3+: real-time spam detection for posts and registrations.",
     "homepage": "https://spamtroll.io",
     "license": "GPL-2.0-only",
     "keywords": [
@@ -50,7 +50,7 @@
     "config": {
         "sort-packages": true
     },
-    "version": "0.1.3",
+    "version": "1.0.0",
     "authors": [
         {
             "name": "Spamtroll",

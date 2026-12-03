@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace spamtroll\phpbb\tests\listener;
 
 use PHPUnit\Framework\TestCase;
+use Spamtroll\Sdk\Exception\TimeoutException;
+use Spamtroll\Sdk\Http\HttpClientInterface;
 use spamtroll\phpbb\event\main_listener;
 use spamtroll\phpbb\tests\support\event_harness;
 use spamtroll\phpbb\tests\support\fake_request;
@@ -82,6 +84,21 @@ final class post_test extends TestCase
             listener_builder::verdict_http(0.05, 'safe'),
             new fake_request(['message' => 'Regular friendly post'])
         );
+
+        $result = event_harness::trigger(
+            event_harness::posting_modify_submission_errors(),
+            static fn ($event) => $listener->check_post($event)
+        );
+
+        self::assertSame([], $result['error']);
+    }
+
+    public function test_api_timeout_does_not_add_a_submission_error(): void
+    {
+        $http = $this->createMock(HttpClientInterface::class);
+        $http->expects(self::once())->method('send')
+            ->willThrowException(TimeoutException::afterSeconds(5));
+        $listener = listener_builder::build($http, new fake_request(['message' => 'Regular post']));
 
         $result = event_harness::trigger(
             event_harness::posting_modify_submission_errors(),

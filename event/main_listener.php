@@ -18,7 +18,7 @@ use spamtroll\phpbb\service\scanner;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * Wires the Spamtroll scanner into phpBB's posting / PM / registration
+ * Wires the Spamtroll scanner into phpBB's posting and registration
  * lifecycles via the core event dispatcher.
  *
  * The handlers all follow the same pattern:
@@ -36,7 +36,7 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  * get_data_filtered(array_keys($data)), which is an array_intersect_key
  * against the original variable list (phpbb/event/dispatcher.php:47,
  * phpbb/event/data.php:44). Every event subscribed to below therefore has
- * to expose `error` in its own @var list — all three do.
+ * to expose `error` in its own @var list — both do.
  */
 class main_listener implements EventSubscriberInterface
 {
@@ -81,13 +81,6 @@ class main_listener implements EventSubscriberInterface
             // vars: post_data, poll, mode, post_id, topic_id, forum_id,
             // submit, error.
             'core.posting_modify_submission_errors' => 'check_post',
-
-            // includes/ucp/ucp_pm_compose.php:845-868
-            // vars: enable_bbcode, enable_smilies, enable_urls, enable_sig,
-            // subject, message_parser, submit, preview, error.
-            // `..._modify_parsed_text` (previously subscribed here) does not
-            // exist anywhere in phpBB 3.3.x.
-            'core.ucp_pm_compose_modify_parse_before' => 'check_pm',
         ];
     }
 
@@ -156,50 +149,6 @@ class main_listener implements EventSubscriberInterface
         }
     }
 
-    /**
-     * Private message check, on core.ucp_pm_compose_modify_parse_before.
-     *
-     * Deliberately the *before* variant: at `..._parse_after` the message
-     * has already gone through parse_message::parse(), which replaces
-     * $message_parser->message with the s9e TextFormatter XML
-     * representation (includes/message_parser.php:1251) — useless as
-     * scanner input. `error` is present in both variants, and
-     * ucp_pm_compose.php:947 (`if (!count($error) && $submit)`) is what
-     * actually stops the PM.
-     *
-     * @param \phpbb\event\data $event
-     */
-    public function check_pm($event): void
-    {
-        if (!$this->bool_config('spamtroll_check_pm', true)) {
-            return;
-        }
-
-        if (!$this->is_submitted($event)) {
-            return;
-        }
-
-        $message_parser = $event['message_parser'];
-        $content = '';
-        if (is_object($message_parser) && property_exists($message_parser, 'message') && is_string($message_parser->message)) {
-            $content = $this->plain_text($message_parser->message);
-        }
-        if ($content === '') {
-            // Fall back to the request field the parser was filled from
-            // (ucp_pm_compose.php:833) if the parser is not usable.
-            $content = $this->request_message();
-        }
-        if ($content === '') {
-            return;
-        }
-
-        $username = $this->current_username();
-        $result = $this->scanner->check_pm($content, $username, $this->client_ip());
-        if ($result->should_block()) {
-            $this->add_error($event, $result);
-        }
-    }
-
     private function should_intervene(scan_result $result): bool
     {
         // For posts we currently surface both block and moderate as a
@@ -210,7 +159,7 @@ class main_listener implements EventSubscriberInterface
 
     /**
      * True unless the event explicitly says the form was not submitted.
-     * All three subscribed events expose `submit`; the registration one
+     * Both subscribed events expose `submit`; the registration one
      * only ever fires under `if ($submit)` anyway.
      *
      * @param \phpbb\event\data $event

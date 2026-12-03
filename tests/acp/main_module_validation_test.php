@@ -113,25 +113,6 @@ final class main_module_validation_test extends TestCase
         self::assertStringContainsString('spamtroll_suspicious_threshold', (string) $template->vars['S_ERROR']);
     }
 
-    public function test_invalid_api_url_is_rejected_but_empty_falls_back_to_the_default(): void
-    {
-        $config = $this->default_config();
-        $template = $this->run_main($config, array_merge($this->valid_vars(), [
-            'spamtroll_api_url' => 'not a url',
-        ]));
-
-        self::assertSame('https://api.spamtroll.io/api/v1', $config['spamtroll_api_url']);
-        self::assertStringContainsString('spamtroll_api_url', (string) $template->vars['S_ERROR']);
-
-        $config = $this->default_config();
-        $template = $this->run_main($config, array_merge($this->valid_vars(), [
-            'spamtroll_api_url' => 'https://example.com/api/v1',
-        ]));
-
-        self::assertSame('https://example.com/api/v1', $config['spamtroll_api_url']);
-        self::assertArrayHasKey('S_SUCCESS', $template->vars);
-    }
-
     public function test_valid_settings_are_saved(): void
     {
         $config = $this->default_config();
@@ -140,14 +121,12 @@ final class main_module_validation_test extends TestCase
             'spamtroll_spam_threshold' => '0.8',
             'spamtroll_suspicious_threshold' => '0.2',
             'spamtroll_log_retention_days' => '90',
-            'spamtroll_check_pm' => '0',
         ]));
 
         self::assertSame('10', $config['spamtroll_timeout']);
         self::assertSame('0.8', $config['spamtroll_spam_threshold']);
         self::assertSame('0.2', $config['spamtroll_suspicious_threshold']);
         self::assertSame('90', $config['spamtroll_log_retention_days']);
-        self::assertSame('0', $config['spamtroll_check_pm']);
         self::assertArrayHasKey('S_SUCCESS', $template->vars);
     }
 
@@ -205,12 +184,10 @@ final class main_module_validation_test extends TestCase
     {
         return new \phpbb\config\config([
             'spamtroll_api_key' => 'test-key',
-            'spamtroll_api_url' => 'https://api.spamtroll.io/api/v1',
             'spamtroll_timeout' => 5,
             'spamtroll_spam_threshold' => '0.7',
             'spamtroll_suspicious_threshold' => '0.4',
             'spamtroll_check_post' => 1,
-            'spamtroll_check_pm' => 1,
             'spamtroll_check_registration' => 1,
             'spamtroll_log_retention_days' => 30,
         ]);
@@ -224,12 +201,10 @@ final class main_module_validation_test extends TestCase
         return [
             'submit' => 'Save',
             'spamtroll_api_key' => 'test-key',
-            'spamtroll_api_url' => 'https://api.spamtroll.io/api/v1',
             'spamtroll_timeout' => '5',
             'spamtroll_spam_threshold' => '0.7',
             'spamtroll_suspicious_threshold' => '0.4',
             'spamtroll_check_post' => '1',
-            'spamtroll_check_pm' => '1',
             'spamtroll_check_registration' => '1',
             'spamtroll_log_retention_days' => '30',
         ];

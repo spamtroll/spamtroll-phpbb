@@ -5,9 +5,8 @@ Real-time spam detection for phpBB 3.3.x forums, powered by the
 
 The extension scans:
 
-- new forum posts (replies and topics),
-- private messages,
-- user registrations.
+- new forum posts (replies and topics)
+- user registrations
 
 Verdicts come from the central Spamtroll service over HTTPS. When a piece of
 content is flagged as **blocked**, posting (or registration) is refused with
@@ -31,12 +30,12 @@ request limits.
 
 ### From a release archive (recommended)
 
-Download `spamtroll_phpbb_<version>.zip` from the
-[releases page](https://github.com/spamtroll/spamtroll-phpbb/releases) and
+Download the ZIP from the
+[Spamtroll website](https://spamtroll.io/download/spamtroll-phpbb.zip) and
 extract it into your board’s `ext/` directory.
 
 ```sh
-unzip spamtroll_phpbb_0.1.3.zip -d /path/to/phpbb/ext/
+unzip spamtroll-phpbb.zip -d /path/to/phpbb/ext/
 ```
 
 Check for `ext/spamtroll/phpbb/ext.php` and
@@ -67,12 +66,10 @@ click **Submit**. Use **Test connection** with the saved settings.
 | Setting | Default | Description |
 |---|---|---|
 | API key | _(empty)_ | Your Spamtroll platform API key. Required. |
-| API URL | `https://api.spamtroll.io/api/v1` | Endpoint base URL. |
 | Timeout (s) | `5` | HTTP timeout per request. |
 | Spam threshold | `0.70` | Normalised score (0–1) at and above which content is blocked. |
-| Suspicious threshold | `0.40` | Normalized score (0–1); rejects posts; registrations/PMs are allowed below the spam threshold. |
+| Suspicious threshold | `0.40` | Normalized score (0–1); rejects posts; registrations are allowed below the spam threshold. |
 | Check posts | on | Scan new posts. |
-| Check PMs | on | Scan private messages. |
 | Check registrations | on | Scan new user registrations. |
 | Log retention (days) | `30` | How long to keep entries in `phpbb_spamtroll_log`. |
 
@@ -80,7 +77,7 @@ click **Submit**. Use **Test connection** with the saved settings.
 
 After **Test connection** passes, post a benign topic with a regular forum
 account and check for the first scan in the Spamtroll dashboard. Use distinct
-test content when exercising private messages or registrations.
+test content when exercising registrations.
 
 Use the dashboard to inspect individual scans. The ACP settings panel reports
 connection tests and recent quota skips. phpBB’s native **Spam** reports and
@@ -88,16 +85,15 @@ moderator actions are recorded by the forum.
 
 ## Fail-open
 
-If Spamtroll is unreachable (timeout, network error, 5xx, malformed
-response), the extension lets the content through and writes a warning to
-the phpBB error log. **Legitimate traffic is never blocked because of an
-outage on our side.**
+If Spamtroll is unreachable or returns an HTTP error, phpBB can accept the
+submission without a spam check. The extension logs the failure and makes
+one scan attempt within the configured timeout.
 
 ## Data flow
 
-The extension sends scanned post/PM content, username and client IP to the
-configured API. Registration checks also send email. Private-message scanning
-starts enabled; disable it if your forum's data policy requires that.
+For posts, the extension sends the text, username and client IP to the
+[Spamtroll API](https://api.spamtroll.io/api/v1). Registration checks send the
+username, email address and client IP. Private messages stay on the board.
 The local audit table stores a content excerpt, verdict, score, symbols, IP and
 username. Raw excerpts and author metadata require appropriate retention and
 access controls. The service has its own [privacy policy](https://spamtroll.io/privacy)

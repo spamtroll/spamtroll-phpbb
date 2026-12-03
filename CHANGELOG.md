@@ -5,6 +5,12 @@ All notable changes to the Spamtroll phpBB extension will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-03
+
+- Use the Spamtroll API automatically. Administrators only need to supply a platform API key.
+- Remove private message scanning and the old API URL and private message settings.
+- Let phpBB continue without a spam verdict after one scan attempt on a timeout or API error.
+
 ## [0.1.3] - 2026-12-01
 
 - Synchronize the Composer lock with the release version.
