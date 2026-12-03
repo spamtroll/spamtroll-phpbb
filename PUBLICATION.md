@@ -1,104 +1,74 @@
-# phpBB Customisation Database publication preparation
+# phpBB Customisation Database submission
 
-Checked 2026-10-04. The audited extension already exists at `2af60ad`; this task
-prepares its versioned distribution and directory submission prerequisites.
-No accepted phpbb.com entry or publisher dashboard submission has been verified.
-Public search cannot establish that there is no existing entry.
+Checked 2026-12-03 in Safari. The submission and forum text below are drafts awaiting publisher approval.
 
-## Distribution
+## Release and verification
 
-- Source: https://github.com/spamtroll/spamtroll-phpbb
-- Published release: https://github.com/spamtroll/spamtroll-phpbb/releases/tag/v0.1.1
-- Installable asset: `spamtroll_phpbb_0.1.1.zip`; use the plugin asset, not GitHub's source ZIP.
-- Checksum asset: `spamtroll_phpbb_0.1.1.zip.sha256`.
-- Archive root: `spamtroll/phpbb/`; extract into the forum's `ext/` directory.
-- Bundled runtime SDK: locked v0.9.3, with MIT license; extension `license.txt`
-  contains the GPL-2.0-only text. Composer's license is also retained.
+- [Spamtroll Anti-Spam v0.1.3](https://github.com/spamtroll/spamtroll-phpbb/releases/tag/v0.1.3) was built from tag commit `7b09a18`.
+- Submit the [installable release ZIP](https://github.com/spamtroll/spamtroll-phpbb/releases/download/v0.1.3/spamtroll_phpbb_0.1.3.zip), which extracts to `spamtroll/phpbb/` under the board's `ext/` directory.
+- Published ZIP SHA-256: `b8cc744936f1fc09001b43dff793e6f4c31d0f61900ff12a2db7fac9c681ca74`.
+- Both the release ZIP and a local rebuild passed `build/verify-package.py` and the [official EPV](https://www.phpbb.com/extensions/epv/) at `cc230d4a0253d7f6dc0d0c526c2db84ccd831f35`. Each reported zero fatal errors, errors, warnings and notices. Packaging includes `composer.json`, `ext.php`, GPL-2.0-only `license.txt` and the locked MIT-licensed Spamtroll PHP SDK v0.9.3.
+- phpBB 3.3.19 on PHP 8.2.36 and SQLite exercised the released archive with email disabled and a loopback-only scanner stub. A synthetic post was rejected and recorded in the extension's local log. A second post went through on a simulated quota response and the skip appeared in the ACP.
 
-The build copies explicit runtime/doc/metadata paths and installs production-only
-locked dependencies in an isolated staging directory. It excludes development
-tests/configuration, CI files, repository data and local credentials. Package
-verification compares runtime bytes to source and checks namespace, metadata,
-license, SDK and archive SHA-256 together.
+## phpBB requirements
 
-Run `bash build/build-package.sh`, `python3 build/verify-package.py` and
-`python3 build/check-epv.py PATH_TO_EPV`. The official validator is pinned to
-`phpbb/epv@cc230d4a0253d7f6dc0d0c526c2db84ccd831f35` in CI. The wrapper verifies
-its actual pass marker because some validator exceptions return process exit 0.
+The [Extension Validation Policy](https://www.phpbb.com/extensions/rules-and-policies/validation-policy/) calls for a stable, semantically versioned package, lowercase alphanumeric vendor and extension names in the ZIP layout, GPL v2 licensing, a root `license.txt`, a contribution name matching Composer's display name, and disclosure of a higher PHP minimum in both the description and validator notes.
 
-## Verified release evidence
+The policy generally prohibits transmitting private information to an external server and considers exceptions individually. This extension's remote data flow needs that review. The [Extension Customisations Team's public guidance on a comparable service](https://www.phpbb.com/community/viewtopic.php?t=2676571) calls for visitor-facing disclosure in addition to the extension and ACP description. Disclosures are part of the review. The current release exposes per-source switches in the ACP, and private message scanning is enabled by default.
 
-Version 0.1.1 is published at source tag `d0ef3d5`.
-[Public QA](https://github.com/spamtroll/spamtroll-phpbb/actions/runs/37223604943)
-passed PHP 8.2, 8.3 and 8.4 plus package/official EPV verification.
-[Release workflow](https://github.com/spamtroll/spamtroll-phpbb/actions/runs/37223681317)
-built and published the ZIP and checksum successfully.
+The [Extensions in Development rules](https://www.phpbb.com/extensions/rules-and-policies/development-rules/) describe a separate feedback topic for release candidates, with an appropriate prefix and a public download link. Screenshots are optional under those forum rules. The signed-in contribution and revision forms still need to be checked for their exact fields, accepted ZIP filenames, screenshot count and size limits, and any separate forum topic requirement.
 
-The downloaded release was checked against the tagged runtime, metadata and
-documentation, complete GPL text and pinned production SDK. SHA-256:
-`9fb1c97263ebdd1714180d7e15be0a337c855addf33c8fa14bcf6a5cbf523eff`.
-The official EPV on that downloaded archive reported Fatal/Error/Warning/Notice
-all zero. Archive timestamps can differ between builds; use the checksum of the
-actual published asset.
+## Draft A — Customisation Database entry
 
-Actual phpBB 3.3.19 with PHP 8.2.34 and MariaDB 13.0.2 was installed in a disposable,
-socket-only local fixture. Native extension enable, SDK/scanner loading,
-registration dispatch, full ACP settings/language loading and quota-text HTML
-escaping passed. Disable/re-enable/disable/purge passed and removed all extension
-configuration, metadata rows and its log table. phpBB purge leaves source files
-for manual removal. The fixture database was shut down. Mail was disabled and
-the API key was empty: these checks establish native lifecycle compatibility,
-not a live service scan, mail-delivery test or directory acceptance.
-
-## Prepared directory fields
-
-| Field | Value |
+| Field | Proposed value |
 | --- | --- |
-| Name | Spamtroll Anti-Spam |
-| Extension identity | spamtroll/phpbb |
-| Version | 0.1.1 |
-| Type | phpBB extension |
-| Target | phpBB 3.3.x; PHP 8.2+, curl and JSON |
+| Contribution name | Spamtroll Anti-Spam |
+| Extension namespace | `spamtroll/phpbb` |
+| Version | 0.1.3 |
+| Type | Extension |
+| Tested phpBB version | 3.3.19 |
+| PHP requirements | PHP 8.2 or newer, with cURL and JSON |
 | License | GPL-2.0-only |
-| Source / download page | https://github.com/spamtroll/spamtroll-phpbb/releases/tag/v0.1.1 |
-| Documentation | https://github.com/spamtroll/spamtroll-phpbb/blob/main/README.md |
+| Website | https://spamtroll.io/ |
+| Source and installation instructions | https://github.com/spamtroll/spamtroll-phpbb |
 | Support | https://github.com/spamtroll/spamtroll-phpbb/issues |
-| Required service | Spamtroll account and platform API key; service plan limits apply |
+| Package | `spamtroll_phpbb_0.1.3.zip` |
 
-Suggested description:
+### Contribution description
 
-> Spamtroll Anti-Spam checks submitted forum posts, private messages and new user
-> registrations through the Spamtroll API. Administrators can configure the API
-> connection, normalized score thresholds, per-source switches and local log
-> retention. Posts in the blocked or suspicious zone are rejected with a
-> localized error. Registrations and private messages are rejected only in the
-> blocked zone; suspicious submissions are not placed in an approval queue.
->
-> Preview and refresh actions do not consume scans. API failures and exhausted
-> service quota allow submissions to proceed. Scanned content, username and IP
-> are transmitted to the configured service; registration checks also include
-> email. Private-message scanning starts enabled and can be disabled. The local
-> audit table retains a content excerpt, author metadata, verdict and detection
-> symbols according to its configured retention.
->
-> The extension is GPL-2.0-only and includes its production SDK. A Spamtroll
-> account and platform API key are required; service access is governed by
-> separate terms and plan limits. No phpBB 4 compatibility or official phpBB
-> endorsement is claimed.
+Spamtroll Anti-Spam checks new forum posts, private messages and registrations through the Spamtroll API. Administrators can configure score thresholds, choose which types of submissions to scan and set how long the local scan log is kept. If the API is unavailable or the scan quota is exhausted, submissions can proceed without a scan.
 
-## Remaining directory steps
+Scanning requires a Spamtroll account and a platform API key. The extension sends the content, username and client IP for enabled scans. Registration checks also send the submitted email address. Private message scanning is enabled by default and can be disabled in the ACP. The local scan log stores a content excerpt, author information and the scan result. Please disclose this data flow in your board's privacy notice before enabling scans. Service privacy policy: https://spamtroll.io/privacy.
 
-- Inspect the authorized publisher dashboard to check for an existing entry.
-- Review the current contribution form, media requirements and SaaS disclosures.
-- An explicit submission instruction and accessible authorized session are needed
-  before sending; no forum post, email or directory submission has been sent.
-- Supply the verified installable ZIP/checksum and describe the PHP 8.2 minimum.
-- Record submission/revision ID, validator findings and accepted entry URL when
-  actual directory publication is requested and completed.
+Version 0.1.3 was tested on phpBB 3.3.19 and requires PHP 8.2 or newer with cURL and JSON. The extension is licensed under GPL-2.0-only.
 
-Official sources: [validation policy](https://www.phpbb.com/extensions/rules-and-policies/validation-policy/)
-requires installable extensions, accurate PHP requirements and GPL metadata.
-[EPV instructions](https://www.phpbb.com/extensions/epv/) describe directory
-prevalidation; [official validator source](https://github.com/phpbb/epv) enforces
-the vendor/name layout and lowercase GPL license file. Passing these checks is
-preparation evidence and does not establish directory approval.
+### Notes for validators, if the form provides a field
+
+This extension requests case-by-case review under the Validation Policy's privacy provision. Its anti-spam checks use a remote API and send the data described above. The board administrator must configure an API key to enable scanning and can turn off each source independently. Private message scanning is enabled by default once scanning is configured. We would welcome the team's guidance on required visitor-facing notice or controls. The published v0.1.3 archive passed the Extension Pre Validator with all counts zero. It requires PHP 8.2 or newer with cURL and JSON.
+
+## Draft B — Extensions in Development topic
+
+**Subject**
+
+`[3.3][RC] Spamtroll Anti-Spam 0.1.3`
+
+**Body**
+
+I'd like feedback on Spamtroll Anti-Spam ahead of a submission to the Customisation Database. The extension scans new topics and replies, private messages, and registrations through the Spamtroll anti-spam API. In the ACP you can choose which submission types to scan, adjust score thresholds and set the local log retention. When the API is unavailable or the scan quota is exhausted, the board lets submissions proceed without a scan.
+
+The extension requires a Spamtroll account and platform API key. Enabled scans send the content, username and client IP to the API. Registration checks also send the submitted email address. Private message scanning starts enabled and can be turned off in the ACP. The local log keeps a content excerpt, author information and the scan result. The service privacy policy is at https://spamtroll.io/privacy.
+
+We would welcome feedback from the Extension Customisations Team on visitor-facing disclosures and controls for a case-by-case privacy review. The screenshots show the ACP settings, a rejected test post and a quota skip recorded in the ACP. They were captured on a local board using synthetic submissions and scanner responses.
+
+Version 0.1.3 is licensed under GPL-2.0-only and was tested on phpBB 3.3.19. It requires PHP 8.2 or newer with cURL and JSON. Download the installable ZIP from https://github.com/spamtroll/spamtroll-phpbb/releases/tag/v0.1.3 and follow the instructions at https://github.com/spamtroll/spamtroll-phpbb.
+
+### Screenshots proposed for both drafts
+
+1. [ACP settings](docs/screenshots/acp-settings.png) — scanner options and per-source switches.
+2. [Blocked post](docs/screenshots/blocked-post.png) — the rejection displayed in the phpBB editor.
+3. [Quota skip in the ACP](docs/screenshots/quota-skip-log.png) — the diagnostic shown after the simulated quota limit.
+
+## Submission record
+
+- Contribution or revision URL and status: pending.
+- Forum topic URL and status: pending.
