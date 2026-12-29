@@ -8,11 +8,13 @@ The extension scans:
 - new forum posts (replies and topics)
 - user registrations
 
-Verdicts come from the central Spamtroll service over HTTPS. When a piece of
-content is flagged as **blocked**, posting (or registration) is refused with
-a localised error message. When it falls in the **suspicious** zone, the same
-mechanism is used — the rest is left to the board moderators via the regular
-phpBB tooling.
+Verdicts come from the central Spamtroll service over HTTPS. By default the
+API's `status` field decides: **blocked** content has its posting (or
+registration) refused with a localised error message, **suspicious** content
+uses the same mechanism, and **safe** content passes. Boards that want the
+legacy score-based classification can enable the local thresholds option in
+the ACP. The rest is left to the board moderators via the regular phpBB
+tooling.
 
 ## Scan limits
 
@@ -67,8 +69,9 @@ click **Submit**. Use **Test connection** with the saved settings.
 |---|---|---|
 | API key | _(empty)_ | Your Spamtroll platform API key. Required. |
 | Timeout (s) | `5` | HTTP timeout per request. |
-| Spam threshold | `0.70` | Normalised score (0–1) at and above which content is blocked. |
-| Suspicious threshold | `0.40` | Normalized score (0–1); rejects posts; registrations are allowed below the spam threshold. |
+| Use local score thresholds | off | Off by default: the API verdict (`blocked`, `suspicious`, `safe`) decides. Turn on to classify content with the two normalised score thresholds below instead. |
+| Spam threshold | `0.70` | Only used when local score thresholds are enabled: normalised score (0–1) at and above which content is blocked. |
+| Suspicious threshold | `0.40` | Only used when local score thresholds are enabled: normalised score (0–1); rejects posts; registrations are allowed below the spam threshold. |
 | Check posts | on | Scan new posts. |
 | Check registrations | on | Scan new user registrations. |
 | Log retention (days) | `30` | How long to keep entries in `phpbb_spamtroll_log`. |
@@ -87,7 +90,10 @@ moderator actions are recorded by the forum.
 
 If Spamtroll is unreachable or returns an HTTP error, phpBB can accept the
 submission without a spam check. The extension logs the failure and makes
-one scan attempt within the configured timeout.
+one scan attempt within the configured timeout. A 200 response that carries
+no verdict (for example an empty body, HTML from a proxy, or JSON without a
+`status`) is also treated as unscanned: the submission passes and nothing is
+recorded in the audit log as a clean scan.
 
 ## Data flow
 

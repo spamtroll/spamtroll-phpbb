@@ -63,6 +63,14 @@
         <legend>{L_SPAMTROLL_THRESHOLDS}</legend>
 
         <dl>
+            <dt><label for="spamtroll_override_thresholds">{L_SPAMTROLL_OVERRIDE_THRESHOLDS}:</label><br /><span>{L_SPAMTROLL_OVERRIDE_THRESHOLDS_EXPLAIN}</span></dt>
+            <dd>
+                <label><input type="radio" class="radio" name="spamtroll_override_thresholds" value="1"<!-- IF SPAMTROLL_OVERRIDE_THRESHOLDS --> checked="checked"<!-- ENDIF --> /> {L_YES}</label>
+                <label><input type="radio" class="radio" name="spamtroll_override_thresholds" value="0"<!-- IF not SPAMTROLL_OVERRIDE_THRESHOLDS --> checked="checked"<!-- ENDIF --> /> {L_NO}</label>
+            </dd>
+        </dl>
+
+        <dl>
             <dt><label for="spamtroll_spam_threshold">{L_SPAMTROLL_SPAM_THRESHOLD}:</label><br /><span>{L_SPAMTROLL_SPAM_THRESHOLD_EXPLAIN}</span></dt>
             <dd><input id="spamtroll_spam_threshold" type="text" size="6" maxlength="6" name="spamtroll_spam_threshold" value="{SPAMTROLL_SPAM_THRESHOLD}" /></dd>
         </dl>

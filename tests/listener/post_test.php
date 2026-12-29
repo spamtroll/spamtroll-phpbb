@@ -62,6 +62,37 @@ final class post_test extends TestCase
         self::assertStringContainsString('blocked as spam', $result['error'][0]);
     }
 
+    public function test_blocked_status_blocks_a_post_even_with_a_low_score(): void
+    {
+        $listener = listener_builder::build(
+            listener_builder::verdict_http(0.0, 'blocked'),
+            new fake_request(['message' => 'Blocked by the API verdict'])
+        );
+
+        $result = event_harness::trigger(
+            event_harness::posting_modify_submission_errors(),
+            static fn ($event) => $listener->check_post($event)
+        );
+
+        self::assertCount(1, $result['error']);
+        self::assertStringContainsString('blocked as spam', $result['error'][0]);
+    }
+
+    public function test_safe_status_allows_a_post_even_with_a_high_score(): void
+    {
+        $listener = listener_builder::build(
+            listener_builder::verdict_http(0.99, 'safe'),
+            new fake_request(['message' => 'Safe by the API verdict'])
+        );
+
+        $result = event_harness::trigger(
+            event_harness::posting_modify_submission_errors(),
+            static fn ($event) => $listener->check_post($event)
+        );
+
+        self::assertSame([], $result['error']);
+    }
+
     public function test_suspicious_post_is_also_surfaced_as_an_error(): void
     {
         $listener = listener_builder::build(

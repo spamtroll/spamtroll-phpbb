@@ -107,6 +107,15 @@ class scanner
                 return scan_result::allow_default();
             }
 
+            // A 2xx is not a verdict by itself: an empty body, HTML from a
+            // proxy or a WAF, or a JSON envelope without `status` all decode
+            // to a response with no classification. Treat it as unscanned —
+            // never log it as a clean ("safe") scan.
+            if (!$this->response_has_verdict($response)) {
+                error_log('Spamtroll: API returned HTTP ' . $response->httpCode . ' with no verdict for ' . $log_type . ' scan');
+                return scan_result::allow_default();
+            }
+
             $result = $this->build_result($response);
             $this->safe_log($log_type, $ip, $username, $result, $content);
 
@@ -124,18 +133,36 @@ class scanner
     private function build_result(CheckSpamResponse $response): scan_result
     {
         $score = $response->getSpamScore();
-        $spam_threshold = $this->float_config('spamtroll_spam_threshold', 0.70);
-        $suspicious_threshold = $this->float_config('spamtroll_suspicious_threshold', 0.40);
 
-        if ($response->isSpam() || $score >= $spam_threshold) {
-            $action = scan_result::ACTION_BLOCK;
-            $status = 'blocked';
-        } elseif ($score >= $suspicious_threshold) {
-            $action = scan_result::ACTION_MODERATE;
-            $status = 'suspicious';
+        if ($this->uses_override_thresholds()) {
+            // Legacy path: classify by the locally configured normalised
+            // score thresholds instead of the API verdict. Kept behind the
+            // opt-in setting for boards that tuned those numbers.
+            $spam_threshold = $this->float_config('spamtroll_spam_threshold', 0.70);
+            $suspicious_threshold = $this->float_config('spamtroll_suspicious_threshold', 0.40);
+
+            if ($response->isSpam() || $score >= $spam_threshold) {
+                $action = scan_result::ACTION_BLOCK;
+                $status = 'blocked';
+            } elseif ($score >= $suspicious_threshold) {
+                $action = scan_result::ACTION_MODERATE;
+                $status = 'suspicious';
+            } else {
+                $action = scan_result::ACTION_ALLOW;
+                $status = 'safe';
+            }
         } else {
-            $action = scan_result::ACTION_ALLOW;
-            $status = 'safe';
+            // Default: the backend's `status` decides; the score is for
+            // display only. An unknown status falls through to allow so a
+            // future verdict name cannot make an old board start blocking.
+            $status = $response->getStatus();
+            if ($status === CheckSpamResponse::STATUS_BLOCKED) {
+                $action = scan_result::ACTION_BLOCK;
+            } elseif ($status === CheckSpamResponse::STATUS_SUSPICIOUS) {
+                $action = scan_result::ACTION_MODERATE;
+            } else {
+                $action = scan_result::ACTION_ALLOW;
+            }
         }
 
         return new scan_result(
@@ -146,6 +173,38 @@ class scanner
             $response->getSymbols(),
             true
         );
+    }
+
+    /**
+     * Whether the response actually carries a verdict.
+     *
+     * The SDK's getStatus() falls back to `safe` when the response has no
+     * status field, so inspect the raw payload instead of trusting it.
+     */
+    private function response_has_verdict(CheckSpamResponse $response): bool
+    {
+        $payload = $response->data;
+        if (isset($payload['success']) && $payload['success'] === true
+            && isset($payload['data']) && is_array($payload['data'])) {
+            $scan = $payload['data'];
+        } elseif (isset($payload['data']) && is_array($payload['data'])) {
+            $scan = $payload['data'];
+        } else {
+            $scan = $payload;
+        }
+
+        return $response->success
+            && isset($scan['status'])
+            && is_string($scan['status']);
+    }
+
+    private function uses_override_thresholds(): bool
+    {
+        $value = $this->config['spamtroll_override_thresholds'] ?? null;
+        if ($value === null || $value === '') {
+            return false;
+        }
+        return in_array($value, [1, '1', true], true);
     }
 
     private function safe_log(

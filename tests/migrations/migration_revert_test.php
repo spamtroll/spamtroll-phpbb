@@ -21,9 +21,11 @@ if (!class_exists('phpbb\\db\\migration\\migration')) {
 
 require_once __DIR__ . '/../../migrations/v10x/m1_initial_schema.php';
 require_once __DIR__ . '/../../migrations/v10x/m2_default_config.php';
+require_once __DIR__ . '/../../migrations/v10x/m4_add_threshold_override.php';
 
 use spamtroll\phpbb\migrations\v10x\m1_initial_schema;
 use spamtroll\phpbb\migrations\v10x\m2_default_config;
+use spamtroll\phpbb\migrations\v10x\m4_add_threshold_override;
 
 /**
  * Migration purge symmetry: purging the extension must remove the ACP
@@ -51,6 +53,22 @@ final class migration_revert_test extends TestCase
         self::assertSame($added[1][1], $removed[0][1], 'child module spec must match exactly');
         self::assertSame($added[0][1], $removed[1][1], 'parent category spec must match exactly');
         self::assertSame('\\spamtroll\\phpbb\\acp\\main_module', $removed[0][1][2]['module_basename']);
+    }
+
+    public function test_m4_adds_threshold_override_off_by_default_and_removes_it_on_revert(): void
+    {
+        $migration = (new \ReflectionClass(m4_add_threshold_override::class))->newInstanceWithoutConstructor();
+
+        self::assertSame(
+            ['\\spamtroll\\phpbb\\migrations\\v10x\\m3_remove_unused_settings'],
+            $migration::depends_on()
+        );
+        self::assertSame([
+            ['config.add', ['spamtroll_override_thresholds', '0']],
+        ], $migration->update_data());
+        self::assertSame([
+            ['config.remove', ['spamtroll_override_thresholds']],
+        ], $migration->revert_data());
     }
 
     public function test_m2_manages_the_quota_and_cleanup_keys_set_on_the_fly(): void
