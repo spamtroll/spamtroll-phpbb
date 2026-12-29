@@ -130,6 +130,23 @@ final class main_module_validation_test extends TestCase
         self::assertArrayHasKey('S_SUCCESS', $template->vars);
     }
 
+    public function test_override_thresholds_defaults_off_and_can_be_enabled(): void
+    {
+        $config = $this->default_config();
+        $template = $this->run_main($config, $this->valid_vars());
+
+        self::assertSame('0', $config['spamtroll_override_thresholds']);
+        self::assertSame('0', $template->vars['SPAMTROLL_OVERRIDE_THRESHOLDS']);
+
+        $config = $this->default_config();
+        $template = $this->run_main($config, array_merge($this->valid_vars(), [
+            'spamtroll_override_thresholds' => '1',
+        ]));
+
+        self::assertSame('1', $config['spamtroll_override_thresholds']);
+        self::assertSame('1', $template->vars['SPAMTROLL_OVERRIDE_THRESHOLDS']);
+    }
+
     public function test_test_action_without_a_valid_form_key_is_refused(): void
     {
         $GLOBALS['spamtroll_test_form_key_valid'] = false;

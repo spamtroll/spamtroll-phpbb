@@ -70,6 +70,7 @@ class main_module
     private const FIELDS = [
         'spamtroll_api_key' => '',
         'spamtroll_timeout' => 5,
+        'spamtroll_override_thresholds' => 0,
         'spamtroll_spam_threshold' => '0.7',
         'spamtroll_suspicious_threshold' => '0.4',
         'spamtroll_check_post' => 1,
@@ -191,6 +192,12 @@ class main_module
             $raw = $this->request->variable($key, 1);
             $this->config->set($key, in_array($raw, [1, '1', true], true) ? '1' : '0');
         }
+
+        // Server verdict is the default; the local score thresholds are
+        // opt-in and stay off unless the administrator explicitly enables
+        // them. A missing field therefore stores '0', not '1'.
+        $raw = $this->request->variable('spamtroll_override_thresholds', 0);
+        $this->config->set('spamtroll_override_thresholds', in_array($raw, [1, '1', true], true) ? '1' : '0');
 
         $retention = self::validate_int_in_range(
             (string) $this->request->variable('spamtroll_log_retention_days', (string) self::FIELDS['spamtroll_log_retention_days'], true),

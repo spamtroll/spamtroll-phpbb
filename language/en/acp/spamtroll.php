@@ -29,10 +29,12 @@ $lang = array_merge($lang, [
     'SPAMTROLL_TIMEOUT' => 'HTTP timeout (seconds)',
 
     'SPAMTROLL_THRESHOLDS' => 'Score thresholds',
+    'SPAMTROLL_OVERRIDE_THRESHOLDS' => 'Use local score thresholds',
+    'SPAMTROLL_OVERRIDE_THRESHOLDS_EXPLAIN' => 'Off by default: the Spamtroll API verdict (blocked, suspicious or safe) decides. Choose Yes to classify content with the normalised score thresholds below instead; content the API marks as blocked is still blocked.',
     'SPAMTROLL_SPAM_THRESHOLD' => 'Spam threshold',
-    'SPAMTROLL_SPAM_THRESHOLD_EXPLAIN' => 'Normalised score (0.0–1.0) at and above which content is treated as spam and rejected. Default: 0.7.',
+    'SPAMTROLL_SPAM_THRESHOLD_EXPLAIN' => 'Used only when “Use local score thresholds” is enabled. Normalised score (0.0–1.0) at and above which content is treated as spam and rejected. Default: 0.7.',
     'SPAMTROLL_SUSPICIOUS_THRESHOLD' => 'Suspicious threshold',
-    'SPAMTROLL_SUSPICIOUS_THRESHOLD_EXPLAIN' => 'Normalised score (0.0–1.0) at and above which content is treated as suspicious. Must be lower than the spam threshold. Default: 0.4.',
+    'SPAMTROLL_SUSPICIOUS_THRESHOLD_EXPLAIN' => 'Used only when “Use local score thresholds” is enabled. Normalised score (0.0–1.0) at and above which content is treated as suspicious. Must be lower than the spam threshold. Default: 0.4.',
 
     'SPAMTROLL_SOURCES' => 'What to scan',
     'SPAMTROLL_CHECK_POST' => 'Scan new forum posts',

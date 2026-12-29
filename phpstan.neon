@@ -17,6 +17,7 @@ parameters:
         - migrations/v10x/m1_initial_schema.php
         - migrations/v10x/m2_default_config.php
         - migrations/v10x/m3_remove_unused_settings.php
+        - migrations/v10x/m4_add_threshold_override.php
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: false
     universalObjectCratesClasses:

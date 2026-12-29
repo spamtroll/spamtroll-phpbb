@@ -5,6 +5,15 @@ All notable changes to the Spamtroll phpBB extension will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- The Spamtroll API verdict (`blocked`, `suspicious` or `safe`) now decides how posts and registrations are handled. The local score thresholds were previously applied unconditionally and could disagree with the platform's configured thresholds. Upgrading boards get the server verdict by default; the legacy score-based behaviour remains available through the new opt-in **Use local score thresholds** ACP setting (default off).
+- A 200 response without a verdict — empty body, HTML from a proxy, or JSON without `status` — is treated as unscanned: the submission is allowed through and no clean scan is written to the audit log.
+
+### Added
+- ACP option **Use local score thresholds** and migration `m4_add_threshold_override` so existing installations receive the default (off) without overwriting an explicit value.
+
 ## [1.0.0] - 2026-12-03
 
 - Use the Spamtroll API automatically. Administrators only need to supply a platform API key.
