@@ -69,7 +69,7 @@ click **Submit**. Use **Test connection** with the saved settings.
 |---|---|---|
 | API key | _(empty)_ | Your Spamtroll platform API key. Required. |
 | Timeout (s) | `5` | HTTP timeout per request. |
-| Use local score thresholds | off | Off by default: the API verdict (`blocked`, `suspicious`, `safe`) decides. Turn on to classify content with the two normalised score thresholds below instead. |
+| Use local score thresholds | off | Off by default: the API verdict (`blocked`, `suspicious`, `safe`) decides. Turn on to classify content with the two normalised score thresholds below instead; content the API marks `blocked` is still blocked. |
 | Spam threshold | `0.70` | Only used when local score thresholds are enabled: normalised score (0–1) at and above which content is blocked. |
 | Suspicious threshold | `0.40` | Only used when local score thresholds are enabled: normalised score (0–1); rejects posts; registrations are allowed below the spam threshold. |
 | Check posts | on | Scan new posts. |
