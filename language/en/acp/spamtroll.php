@@ -30,7 +30,7 @@ $lang = array_merge($lang, [
 
     'SPAMTROLL_THRESHOLDS' => 'Score thresholds',
     'SPAMTROLL_OVERRIDE_THRESHOLDS' => 'Use local score thresholds',
-    'SPAMTROLL_OVERRIDE_THRESHOLDS_EXPLAIN' => 'Off by default: the Spamtroll API verdict (blocked, suspicious or safe) decides. Choose Yes to ignore that verdict and classify content with the normalised score thresholds below instead.',
+    'SPAMTROLL_OVERRIDE_THRESHOLDS_EXPLAIN' => 'Off by default: the Spamtroll API verdict (blocked, suspicious or safe) decides. Choose Yes to classify content with the normalised score thresholds below instead; content the API marks as blocked is still blocked.',
     'SPAMTROLL_SPAM_THRESHOLD' => 'Spam threshold',
     'SPAMTROLL_SPAM_THRESHOLD_EXPLAIN' => 'Used only when “Use local score thresholds” is enabled. Normalised score (0.0–1.0) at and above which content is treated as spam and rejected. Default: 0.7.',
     'SPAMTROLL_SUSPICIOUS_THRESHOLD' => 'Suspicious threshold',
