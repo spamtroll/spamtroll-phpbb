@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cde777fcdb510eb055d4321f2d615e9e",
+    "content-hash": "99d8c538ce2f430684b605c38bbed0dd",
     "packages": [
         {
             "name": "spamtroll/php-sdk",

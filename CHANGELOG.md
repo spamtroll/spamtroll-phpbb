@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
 ### Changed
 - The Spamtroll API verdict (`blocked`, `suspicious` or `safe`) now decides how posts and registrations are handled. The local score thresholds were previously applied unconditionally and could disagree with the platform's configured thresholds. Upgrading boards get the server verdict by default; the legacy score-based behaviour remains available through the new opt-in **Use local score thresholds** ACP setting (default off).
 - A 200 response without a verdict — empty body, HTML from a proxy, or JSON without `status` — is treated as unscanned: the submission is allowed through and no clean scan is written to the audit log.
