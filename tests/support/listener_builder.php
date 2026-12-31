@@ -28,11 +28,13 @@ final class listener_builder
 {
     /**
      * @param array<string, mixed> $config_overrides
+     * @param object|null $user Optional \phpbb\user stand-in.
      */
     public static function build(
         HttpClientInterface $http,
         ?fake_request $request = null,
-        array $config_overrides = []
+        array $config_overrides = [],
+        ?object $user = null
     ): main_listener {
         $config = new \phpbb\config\config(array_merge([
             'spamtroll_api_key' => 'test-key',
@@ -50,7 +52,7 @@ final class listener_builder
             null
         );
 
-        return new main_listener($scanner, $config, null, $request ?? new fake_request());
+        return new main_listener($scanner, $config, $user, $request ?? new fake_request());
     }
 
     public static function null_logger(): logger

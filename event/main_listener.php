@@ -70,6 +70,10 @@ class main_listener implements EventSubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
+            // phpBB/phpbb/user.php:205-247 — the only hook through which
+            // phpBB loads an extension's frontend language files.
+            'core.user_setup' => 'load_language_on_setup',
+
             // includes/ucp/ucp_register.php:329-338
             // vars: submit, data, cp_data, error — fires while the form is
             // still rejectable, unlike core.user_add_modify_data which runs
@@ -82,6 +86,31 @@ class main_listener implements EventSubscriberInterface
             // submit, error.
             'core.posting_modify_submission_errors' => 'check_post',
         ];
+    }
+
+    /**
+     * Registers the extension's common language set on every page.
+     *
+     * phpBB only loads extension language files listed in the
+     * `lang_set_ext` event variable: after core.user_setup returns it
+     * calls add_lang_ext() for each entry (phpBB/phpbb/user.php:245-247).
+     * Without this entry language/en/common.php is never read and the
+     * fallback strings in translate() are shown to users instead of
+     * SPAMTROLL_BLOCKED and SPAMTROLL_QUEUED.
+     *
+     * @param \phpbb\event\data $event
+     */
+    public function load_language_on_setup($event): void
+    {
+        $lang_set_ext = $event['lang_set_ext'];
+        if (!is_array($lang_set_ext)) {
+            $lang_set_ext = [];
+        }
+        $lang_set_ext[] = [
+            'ext_name' => 'spamtroll/phpbb',
+            'lang_set' => 'common',
+        ];
+        $event['lang_set_ext'] = $lang_set_ext;
     }
 
     /**

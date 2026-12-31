@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Blocked and flagged submissions now show the translated messages from `language/en/common.php` (`SPAMTROLL_BLOCKED`, `SPAMTROLL_QUEUED`). The listener registers its `common` language set on `core.user_setup`; previously phpBB never loaded the file and the hardcoded fallback text was shown instead.
+
 ## [1.1.0] - 2026-12-30
 
 ### Changed

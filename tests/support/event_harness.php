@@ -47,6 +47,26 @@ final class event_harness
     }
 
     /**
+     * The variable list of core.user_setup.
+     * phpBB/phpbb/user.php:205-231.
+     *
+     * @param array<string, mixed> $overrides
+     * @return array<string, mixed>
+     */
+    public static function user_setup(array $overrides = []): array
+    {
+        return array_merge([
+            'user_data' => [],
+            'user_lang_name' => 'en',
+            'user_date_format' => 'd M Y, H:i',
+            'user_timezone' => 'UTC',
+            'lang_set' => ['common'],
+            'lang_set_ext' => [],
+            'style_id' => 1,
+        ], $overrides);
+    }
+
+    /**
      * The variable list of core.ucp_register_data_after.
      * includes/ucp/ucp_register.php:329-338.
      *
