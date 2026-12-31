@@ -24,6 +24,7 @@ final class pm_test extends TestCase
     public function test_private_message_events_are_not_subscribed(): void
     {
         self::assertSame([
+            'core.user_setup' => 'load_language_on_setup',
             'core.ucp_register_data_after' => 'check_registration',
             'core.posting_modify_submission_errors' => 'check_post',
         ], main_listener::getSubscribedEvents());
